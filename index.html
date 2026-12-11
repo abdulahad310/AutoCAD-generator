@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b6a85">
+  <title>বিদায়ী ব্যাচ কার্ড জেনারেটর</title>
+  <meta name="description" content="মাদরাসা দারুস সুন্নাহ – বিদায়ী ব্যাচ কার্ড তৈরি করুন এবং HD PNG ডাউনলোড করুন।">
+
+  <!-- বাংলা ফন্ট (Hind Siliguri) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <h1>বিদায়ী ব্যাচ কার্ড জেনারেটর</h1>
+  <p>নিজের তথ্য ও ছবি দিন — কার্ড নিজে থেকেই তৈরি হবে।</p>
+</header>
+
+<main class="layout">
+
+  <!-- ===== বাম পাশ: ফর্ম ও ছবি ===== -->
+  <section class="col-form">
+
+    <div class="card steps">
+      <h2>কীভাবে কার্ড বানাবেন?</h2>
+      <ol>
+        <li>নিচের ৪টি তথ্য লিখুন।</li>
+        <li>নিজের ছবি আপলোড করুন, তারপর জুম ও টেনে ঠিক করুন।</li>
+        <li>“কার্ড প্রিভিউ দেখুন” চাপুন।</li>
+        <li>“কার্ড তৈরি করুন” চাপুন, তারপর “PNG ডাউনলোড করুন”।</li>
+      </ol>
+    </div>
+
+    <form class="card" id="infoForm" autocomplete="off" novalidate>
+      <h2><span class="num">১</span> আপনার তথ্য</h2>
+
+      <label class="field">
+        <span class="lbl">শিক্ষার্থীর নাম</span>
+        <input type="text" id="inName" maxlength="60" placeholder="যেমন: মোঃ আব্দুল আহাদ" enterkeyhint="next">
+      </label>
+
+      <label class="field">
+        <span class="lbl">ঠিকানা <small>(গ্রাম, থানা, জেলা)</small></span>
+        <textarea id="inAddress" rows="2" maxlength="110" placeholder="যেমন: নামো মুশরীভূজা, ভোলাহাট, চাঁপাইনবাবগঞ্জ।"></textarea>
+        <small class="count"><span id="addrCount">0</span>/110</small>
+      </label>
+
+      <label class="field">
+        <span class="lbl">অধ্যয়নকাল</span>
+        <input type="text" id="inPeriod" maxlength="20" placeholder="যেমন: ২০২৫ - ২০২৬" inputmode="text">
+      </label>
+
+      <label class="field">
+        <span class="lbl">মোবাইল নম্বর</span>
+        <input type="tel" id="inMobile" maxlength="20" placeholder="যেমন: ০১৭৬২-০৬২৩১০" inputmode="tel">
+      </label>
+
+      <p class="hint">ইংরেজি সংখ্যা (2025, 01762…) লিখলেও কার্ডে নিজে থেকেই বাংলা সংখ্যা (২০২৫, ০১৭৬২…) হয়ে যাবে।</p>
+    </form>
+
+    <div class="card" id="photoCard">
+      <h2><span class="num">২</span> আপনার ছবি</h2>
+
+      <input type="file" id="inPhoto" accept="image/*" hidden>
+      <div class="upload-row">
+        <button type="button" class="btn primary" id="btnPick">📷 ছবি আপলোড করুন</button>
+        <span id="photoName" class="photo-name">কোনো ছবি বাছাই করা হয়নি</span>
+      </div>
+
+      <div class="editor-wrap">
+        <canvas id="editor" aria-label="ছবি সেট করার জায়গা"></canvas>
+      </div>
+
+      <!-- ছবির ঠিক নিচেই জুম কন্ট্রোল -->
+      <div class="zoom-bar" id="zoomBar">
+        <button type="button" class="round" id="btnZoomOut" aria-label="জুম আউট">−</button>
+        <input type="range" id="zoomSlider" min="1" max="5" step="0.01" value="1" aria-label="জুম স্লাইডার">
+        <button type="button" class="round" id="btnZoomIn" aria-label="জুম ইন">+</button>
+        <button type="button" class="btn ghost" id="btnReset">রিসেট</button>
+      </div>
+      <p class="hint">ছবির উপর আঙুল (বা মাউস) দিয়ে টেনে ডানে-বামে ও উপরে-নিচে সরান। দুই আঙুলে চিমটি কেটে বা মাউসের চাকা ঘুরিয়েও জুম করা যায়। মুখ যেন ফ্রেমের মাঝখানে থাকে।</p>
+    </div>
+
+  </section>
+
+  <!-- ===== ডান পাশ: প্রিভিউ ===== -->
+  <aside class="col-preview">
+    <div class="card sticky">
+      <h2><span class="num">৩</span> লাইভ প্রিভিউ</h2>
+
+      <div class="preview-box">
+        <canvas id="preview" aria-label="কার্ডের প্রিভিউ"></canvas>
+      </div>
+
+      <p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+      <div class="btn-col">
+        <button type="button" class="btn secondary" id="btnPreview">🔍 কার্ড প্রিভিউ দেখুন</button>
+        <button type="button" class="btn primary" id="btnGenerate">✨ কার্ড তৈরি করুন</button>
+        <button type="button" class="btn success" id="btnDownload" disabled>⬇ PNG ডাউনলোড করুন</button>
+      </div>
+      <p class="hint small">ডাউনলোড হবে 3000 × 3000 পিক্সেলের HD PNG — ফেসবুকে আপলোডের উপযোগী।</p>
+    </div>
+  </aside>
+</main>
+
+<!-- ===== তৈরি হওয়া চূড়ান্ত কার্ড ===== -->
+<section class="result card" id="resultSection" hidden>
+  <h2>🎉 আপনার কার্ড তৈরি হয়েছে</h2>
+  <img id="resultImg" alt="তৈরি হওয়া বিদায়ী ব্যাচ কার্ড">
+  <p id="resultInfo" class="hint"></p>
+  <button type="button" class="btn success big" id="btnDownload2">⬇ PNG ডাউনলোড করুন</button>
+  <p class="hint small">iPhone-এ ডাউনলোড না হলে উপরের ছবিটি চেপে ধরে রেখে “Save to Photos / ছবি সংরক্ষণ” বেছে নিন।</p>
+</section>
+
+<footer class="foot">
+  <p>মাদরাসা দারুস সুন্নাহ, মীরপুর, ঢাকা — ১১ তম বিদায়ী ব্যাচ ২০২৬</p>
+</footer>
+
+<!-- ===== বড় প্রিভিউ (Modal) ===== -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-inner" role="dialog" aria-modal="true" aria-label="কার্ড প্রিভিউ">
+    <canvas id="previewBig"></canvas>
+    <div class="modal-btns">
+      <button type="button" class="btn ghost" id="btnEdit">✏️ সংশোধন করুন</button>
+      <button type="button" class="btn primary" id="btnGenerate2">✨ কার্ড তৈরি করুন</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

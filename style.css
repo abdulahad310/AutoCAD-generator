@@ -1,0 +1,288 @@
+/* ===== বাংলা ফন্ট: assets/fonts-এ ফাইল রাখলে অফলাইনেও কাজ করবে (ঐচ্ছিক) ===== */
+@font-face {
+  font-family: "CardBn";
+  font-weight: 500;
+  font-display: swap;
+  src: local("Hind Siliguri Medium"), local("HindSiliguri-Medium"),
+       url("assets/fonts/HindSiliguri-Medium.ttf") format("truetype");
+}
+@font-face {
+  font-family: "CardBn";
+  font-weight: 600;
+  font-display: swap;
+  src: local("Hind Siliguri SemiBold"), local("HindSiliguri-SemiBold"),
+       url("assets/fonts/HindSiliguri-SemiBold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "CardBn";
+  font-weight: 700;
+  font-display: swap;
+  src: local("Hind Siliguri Bold"), local("HindSiliguri-Bold"),
+       url("assets/fonts/HindSiliguri-Bold.ttf") format("truetype");
+}
+
+:root {
+  --teal: #0b6a85;
+  --teal-d: #034d5f;
+  --sky: #1fb5e0;
+  --bg1: #e6f4fd;
+  --bg2: #c9e8fa;
+  --ink: #12333d;
+  --muted: #5a7681;
+  --line: #cfe3ee;
+  --green: #17996f;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: "Hind Siliguri", "CardBn", "Noto Sans Bengali", "Kalpurush", "Siyam Rupali",
+               "Nirmala UI", "FreeSans", system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(160deg, var(--bg1), var(--bg2));
+  background-attachment: fixed;
+  line-height: 1.55;
+  min-height: 100vh;
+}
+
+/* ---------- Header ---------- */
+.top {
+  text-align: center;
+  padding: 26px 16px 10px;
+}
+.top h1 {
+  margin: 0 0 4px;
+  font-size: clamp(1.45rem, 5vw, 2.2rem);
+  color: var(--teal-d);
+  font-weight: 700;
+}
+.top p { margin: 0; color: var(--muted); font-size: 1.02rem; }
+
+/* ---------- Layout ---------- */
+.layout {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px 14px 10px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 20px; }
+  .sticky { position: sticky; top: 14px; }
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 22px rgba(11, 106, 133, .09);
+}
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+  color: var(--teal-d);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.num {
+  display: inline-grid;
+  place-items: center;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font-size: .95rem;
+}
+.steps ol { margin: 0; padding-left: 22px; color: var(--ink); }
+.steps li { margin: 3px 0; }
+
+/* ---------- Form ---------- */
+.field { display: block; margin-bottom: 14px; position: relative; }
+.lbl { display: block; font-weight: 600; margin-bottom: 5px; color: var(--teal-d); }
+.lbl small { font-weight: 400; color: var(--muted); }
+
+input[type="text"], input[type="tel"], textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 1.05rem;           /* iOS-এ জুম বন্ধ রাখতে ১৬px+ */
+  padding: 11px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #f8fcff;
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  resize: vertical;
+}
+input:focus, textarea:focus {
+  border-color: var(--sky);
+  box-shadow: 0 0 0 3px rgba(31, 181, 224, .2);
+}
+.count { position: absolute; right: 8px; bottom: -17px; color: var(--muted); font-size: .75rem; }
+.hint { color: var(--muted); font-size: .92rem; margin: 10px 0 0; }
+.hint.small { font-size: .82rem; text-align: center; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.02rem;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: transform .08s, filter .15s, opacity .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: linear-gradient(135deg, var(--teal), #0a87a8); color: #fff; }
+.btn.secondary { background: #e2f3fb; color: var(--teal-d); border: 1.5px solid #b6dcee; }
+.btn.success { background: linear-gradient(135deg, #12875f, #1db47f); color: #fff; }
+.btn.ghost { background: #eef6fb; color: var(--teal-d); border: 1.5px solid var(--line); padding: 9px 14px; }
+.btn.big { width: 100%; max-width: 420px; display: block; margin: 12px auto 4px; }
+.btn:hover:not(:disabled) { filter: brightness(1.06); }
+
+.btn-col { display: grid; gap: 10px; margin-top: 12px; }
+
+/* ---------- Photo editor ---------- */
+.upload-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.photo-name { color: var(--muted); font-size: .92rem; word-break: break-all; }
+
+.editor-wrap {
+  background: repeating-conic-gradient(#e7f2f9 0% 25%, #f4f9fd 0% 50%) 50% / 22px 22px;
+  border: 1.5px dashed #a9d2e6;
+  border-radius: 14px;
+  padding: 6px;
+}
+#editor {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;           /* টানার সময় পেজ স্ক্রল হবে না */
+  cursor: grab;
+  border-radius: 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#editor.dragging { cursor: grabbing; }
+
+.zoom-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px;
+  background: #f0f8fd;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.zoom-bar.off { opacity: .5; pointer-events: none; }
+.round {
+  flex: 0 0 auto;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--teal);
+  color: #fff;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.round:active { transform: scale(.94); }
+
+input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: #b9dcee; }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: #b9dcee; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px; height: 26px; margin-top: -9px;
+  border-radius: 50%; background: var(--sky); border: 3px solid #fff;
+  box-shadow: 0 1px 5px rgba(0,0,0,.3);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%; background: var(--sky);
+  border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.3);
+}
+
+/* ---------- Preview ---------- */
+.preview-box {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #dff1fb;
+  line-height: 0;
+}
+#preview { width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; }
+
+.msg { min-height: 1.4em; margin: 10px 0 0; font-weight: 600; color: #b3261e; }
+.msg.ok { color: var(--green); }
+.msg.info { color: var(--teal); }
+
+/* ---------- Result ---------- */
+.result {
+  max-width: 720px;
+  margin: 6px auto 14px;
+  text-align: center;
+}
+.result h2 { justify-content: center; }
+.result img {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+  -webkit-touch-callout: default;
+}
+
+/* ---------- Modal ---------- */
+.modal {
+  position: fixed; inset: 0;
+  background: rgba(8, 34, 44, .78);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+  padding: 12px;
+  overflow: auto;
+}
+.modal[hidden] { display: none; }
+.modal-inner {
+  width: min(94vw, 640px, calc(100vh - 110px));
+  min-width: 260px;
+}
+#previewBig {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  display: block;
+  border-radius: 10px;
+  background: #fff;
+}
+.modal-btns { display: flex; gap: 10px; margin-top: 12px; }
+.modal-btns .btn { flex: 1; }
+
+.foot { text-align: center; color: var(--muted); font-size: .88rem; padding: 6px 12px 30px; }
+.foot p { margin: 0; }
+
+[hidden] { display: none !important; }
