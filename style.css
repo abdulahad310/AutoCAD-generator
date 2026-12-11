@@ -1,25 +1,14 @@
-/* ===== বাংলা ফন্ট: assets/fonts-এ ফাইল রাখলে অফলাইনেও কাজ করবে (ঐচ্ছিক) ===== */
-@font-face {
-  font-family: "CardBn";
-  font-weight: 500;
-  font-display: swap;
-  src: local("Hind Siliguri Medium"), local("HindSiliguri-Medium"),
-       url("assets/fonts/HindSiliguri-Medium.ttf") format("truetype");
-}
-@font-face {
-  font-family: "CardBn";
-  font-weight: 600;
-  font-display: swap;
-  src: local("Hind Siliguri SemiBold"), local("HindSiliguri-SemiBold"),
-       url("assets/fonts/HindSiliguri-SemiBold.ttf") format("truetype");
-}
-@font-face {
-  font-family: "CardBn";
-  font-weight: 700;
-  font-display: swap;
-  src: local("Hind Siliguri Bold"), local("HindSiliguri-Bold"),
-       url("assets/fonts/HindSiliguri-Bold.ttf") format("truetype");
-}
+/* ===== বাংলা ফন্ট =====
+   "CardBn": আপনি assets/fonts/-এ bn-medium.ttf ও bn-bold.ttf রাখলে এই ফন্টই আগে ব্যবহার হবে।
+   "CardBnBackup": প্রজেক্টের সাথে দেওয়া ব্যাকআপ ফন্ট (সবসময় আছে)। */
+@font-face { font-family: "CardBn"; font-weight: 400 500; font-display: block;
+  src: url("assets/fonts/bn-medium.ttf") format("truetype"); }
+@font-face { font-family: "CardBn"; font-weight: 600 700; font-display: block;
+  src: url("assets/fonts/bn-bold.ttf") format("truetype"); }
+@font-face { font-family: "CardBnBackup"; font-weight: 400 500; font-display: block;
+  src: url("assets/fonts/backup-regular.ttf") format("truetype"); }
+@font-face { font-family: "CardBnBackup"; font-weight: 600 700; font-display: block;
+  src: url("assets/fonts/backup-bold.ttf") format("truetype"); }
 
 :root {
   --teal: #0b6a85;
@@ -234,6 +223,8 @@ input[type="range"]::-moz-range-thumb {
 }
 #preview { width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; }
 
+.status { font-size: .85rem; margin: 8px 0 0; color: var(--muted); }
+.status .bad { color: #b3261e; font-weight: 600; }
 .msg { min-height: 1.4em; margin: 10px 0 0; font-weight: 600; color: #b3261e; }
 .msg.ok { color: var(--green); }
 .msg.info { color: var(--teal); }

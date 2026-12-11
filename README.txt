@@ -1,11 +1,13 @@
-এই ফোল্ডারটি ঐচ্ছিক।
+বাংলা ফন্ট সম্পর্কে
 
-ওয়েবসাইট ডিফল্টভাবে Google Fonts থেকে "Hind Siliguri" বাংলা ফন্ট নেয় (ইন্টারনেট থাকলেই চলবে)।
-চাইলে নিচের তিনটি ফাইল fonts.google.com/specimen/Hind+Siliguri থেকে ডাউনলোড করে
-এই ফোল্ডারে রাখতে পারেন, তাহলে ফন্ট সরাসরি আপনার ওয়েবসাইট থেকেই লোড হবে:
+এই ফোল্ডারে আগে থেকেই ব্যাকআপ ফন্ট আছে (backup-regular.ttf, backup-bold.ttf)।
+এগুলো থাকলে কার্ডের বাংলা লেখা ও সংখ্যা সব ফোনে একই রকম আসবে।
 
-  HindSiliguri-Medium.ttf
-  HindSiliguri-SemiBold.ttf
-  HindSiliguri-Bold.ttf
+মূল কার্ডের সাথে বেশি মেলাতে চাইলে নিজের পছন্দের ফন্ট (যেমন Hind Siliguri, Noto Serif Bengali
+ইত্যাদি, fonts.google.com থেকে ডাউনলোড করে) এই দুটি নামে এই ফোল্ডারে রাখুন:
 
-ফাইলের নাম ঠিক এভাবেই রাখবেন।
+  bn-medium.ttf   (সাধারণ/Medium ওজন)
+  bn-bold.ttf     (SemiBold বা Bold ওজন)
+
+এই দুটি ফাইল থাকলে ওয়েবসাইট সবার আগে এগুলোই ব্যবহার করবে। না থাকলে Google Fonts-এর
+Hind Siliguri, তা-ও না এলে ব্যাকআপ ফন্ট ব্যবহার হবে।

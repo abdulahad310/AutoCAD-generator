@@ -16,7 +16,8 @@
   var EXPORT_SIZE = 3000;             // ডাউনলোডের মাপ: 3000 × 3000
   var TEMPLATE_URL = 'assets/card-template.png';
 
-  var FONT_STACK = '"Hind Siliguri","CardBn","Noto Sans Bengali","Kalpurush","Siyam Rupali","Nirmala UI","FreeSans",sans-serif';
+  var FONT_STACK = '"CardBn","Hind Siliguri","CardBnBackup","Noto Sans Bengali",sans-serif';
+  var TEMPLATE_URLS = ['assets/card-template.png?v=2', 'card-template.png?v=2'];
 
   /* ছবির ফ্রেম (মূল ছবির পিক্সেল-স্থানাঙ্কে): ডান-উপর ও বাম-নিচ কোণ গোল */
   var FRAME = { x0: 18.5, x1: 523, y0: 302.5, y1: 806.5, r: 195 };
@@ -27,14 +28,15 @@
   /* লেখার অবস্থান (মূল ছবির পিক্সেল)। target = নমুনা কার্ডের লেখার উচ্চতা, তা থেকে ফন্টের মাপ নেওয়া হয় */
   var TXT = {
     name:   { x: 547, base: 528.5, right: 1068, weight: 600, color: '#034d5f', calib: 'ক', target: 39, sample: 'মোঃ আব্দুল আহাদ' },
-    addr:   { x: 687, base: [583.5, 631.5], right: 1068, weight: 500, color: '#0b596f', calib: 'ক', target: 23 },
-    period: { cx: 907.5, base: 689.5, maxW: 208, weight: 500, color: '#0b596f', sample: '২০২৫ - ২০২৬', target: 25 },
-    mobile: { x: 670, base: 763.5, right: 1062, weight: 500, color: '#0b596f', sample: '০১৭৬২-০৬২৩১০', target: 26.5 }
+    addr:   { x: 687, base: [583.5, 631.5], right: 1068, weight: 600, color: '#0b596f', calib: 'ক', target: 23 },
+    period: { cx: 907.5, base: 689.5, maxW: 208, weight: 600, color: '#0b596f', sample: '২০২৫ - ২০২৬', target: 25 },
+    mobile: { x: 670, base: 763.5, right: 1062, weight: 600, color: '#0b596f', sample: '০১৭৬২-০৬২৩১০', target: 26.5 }
   };
 
   /* ---------- অবস্থা (state) ---------- */
-  var tpl = new Image();
+  var tpl = null;
   var tplReady = false;
+  var tplFailed = false;
   var photo = null;                     // HTMLImageElement
   var photoUrl = null;
   var zoom = 1, offX = 0, offY = 0;     // ছবির জুম ও সরানো (কাল্পনিক পিক্সেলে)
@@ -58,6 +60,7 @@
 
   /* ---------- ছোট সহায়ক ফাংশন ---------- */
   var BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+  /* ইংরেজি সংখ্যা → বাংলা সংখ্যা (2025-2026 → ২০২৫-২০২৬) */
   function toBn(s) { return String(s).replace(/[0-9]/g, function (d) { return BN_DIGITS[+d]; }); }
   function clean(s) { return String(s).replace(/\s+/g, ' ').trim(); }
   function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
@@ -68,13 +71,61 @@
   }
 
   /* ---------- টেমপ্লেট লোড ---------- */
-  tpl.onload = function () { tplReady = true; schedule(); };
-  tpl.onerror = function () {
-    setMsg('কার্ডের টেমপ্লেট ছবি (assets/card-template.png) লোড হয়নি। ফাইলটি সঠিক ফোল্ডারে আছে কি না দেখুন।');
-  };
-  tpl.src = TEMPLATE_URL;
+  /* একটির পর একটি পথ চেষ্টা করে: ছবির ফাইল → (ব্যর্থ হলে) template-data.js-এর ভেতরের কপি */
+  function loadTemplate() {
+    var sources = TEMPLATE_URLS.slice();
+    if (window.__TEMPLATE_DATA) sources.push(window.__TEMPLATE_DATA);
+    var i = 0;
+    function tryNext() {
+      if (i >= sources.length) {
+        tplFailed = true;
+        updateReady();
+        schedule();
+        return;
+      }
+      var img = new Image();
+      img.onload = function () {
+        if (img.naturalWidth < 500) { tryNext(); return; }
+        tpl = img; tplReady = true; updateReady(); schedule();
+      };
+      img.onerror = function () { tryNext(); };
+      img.src = sources[i++];
+    }
+    tryNext();
+  }
+
+  /* ---------- প্রস্তুত অবস্থা: টেমপ্লেট + ফন্ট দুটোই লোড না হওয়া পর্যন্ত কার্ড আঁকা/তৈরি হবে না ---------- */
+  var statusEl = document.getElementById('status');
+  var fontWarn = false;
+  function isReady() { return tplReady && fontsReady; }
+  function updateReady() {
+    var ok = isReady();
+    btnPreview.disabled = !ok;
+    btnGenerate.disabled = !ok;
+    btnGenerate2.disabled = !ok;
+    var t = '';
+    if (tplFailed) {
+      t = '<span class="bad">❌ কার্ডের টেমপ্লেট ছবি লোড হয়নি। GitHub-এ assets/card-template.png ফাইলটি আছে কি না দেখুন (ফাইলের নাম ঠিক এভাবেই হতে হবে)।</span>';
+    } else if (!tplReady) {
+      t = 'কার্ডের টেমপ্লেট লোড হচ্ছে…';
+    } else if (!fontsReady) {
+      t = 'বাংলা ফন্ট লোড হচ্ছে…';
+    } else {
+      t = '✅ টেমপ্লেট লোড হয়েছে' + (fontWarn ? ' · <span class="bad">⚠ মূল ফন্ট লোড হয়নি, ব্যাকআপ ফন্ট ব্যবহার হচ্ছে</span>' : ' · ✅ ফন্ট প্রস্তুত');
+    }
+    statusEl.innerHTML = t;
+  }
 
   /* ---------- ফন্ট লোড ---------- */
+  function hasFace(family) {
+    var found = false;
+    try {
+      document.fonts.forEach(function (f) {
+        if (f.family.replace(/["']/g, '') === family && f.status === 'loaded') found = true;
+      });
+    } catch (e) {}
+    return found;
+  }
   function loadFonts() {
     var sampleBn = 'অআকখগ০১২৩৪৫৬৭৮৯মোঃ';
     var jobs = [];
@@ -85,8 +136,15 @@
       });
     }
     var timeout = new Promise(function (res) { setTimeout(res, 5000); });
+    jobs.push(document.fonts.load('600 40px "CardBnBackup"', sampleBn).catch(function () {}));
     return Promise.race([Promise.all(jobs), timeout]).then(function () {
-      fontsReady = true; schedule();
+      var mainOk = false;
+      try {
+        mainOk = document.fonts.check('600 40px "CardBn"', 'অআক') && hasFace('CardBn') ||
+                 document.fonts.check('600 40px "Hind Siliguri"', 'অআক') && hasFace('Hind Siliguri');
+      } catch (e) {}
+      fontWarn = !mainOk;
+      fontsReady = true; calibCache = {}; updateReady(); schedule();
     });
   }
 
@@ -302,12 +360,26 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    if (tplReady) {
-      ctx.drawImage(tpl, 0, 0, LOGICAL, LOGICAL);   // মূল ডিজাইন — অপরিবর্তিত
-    } else {
-      ctx.fillStyle = '#dff1fb';
+    if (!tplReady || !fontsReady) {
+      /* টেমপ্লেট বা ফন্ট প্রস্তুত না থাকলে কার্ড আঁকা হয় না — নকল নীল ব্যাকগ্রাউন্ডও দেখানো হয় না */
+      ctx.fillStyle = '#f2f6f9';
       ctx.fillRect(0, 0, LOGICAL, LOGICAL);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 38px ' + FONT_STACK;
+      if (tplFailed) {
+        ctx.fillStyle = '#b3261e';
+        ctx.fillText('কার্ডের টেমপ্লেট ছবি লোড হয়নি', LOGICAL / 2, LOGICAL / 2 - 24);
+        ctx.font = '500 28px ' + FONT_STACK;
+        ctx.fillText('assets/card-template.png ফাইলটি দেখুন', LOGICAL / 2, LOGICAL / 2 + 28);
+      } else {
+        ctx.fillStyle = '#5a7681';
+        ctx.fillText('কার্ড লোড হচ্ছে…', LOGICAL / 2, LOGICAL / 2);
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      return;
     }
+    ctx.drawImage(tpl, 0, 0, LOGICAL, LOGICAL);   // মূল ডিজাইন — অপরিবর্তিত
     drawPhoto(ctx, { placeholder: !opts.exporting });
     drawTexts(ctx, getData());
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -529,6 +601,7 @@
      Preview / Generate / Download
      ===================================================================== */
   function validate() {
+    if (!isReady()) return { ok: false, text: tplFailed ? 'কার্ডের টেমপ্লেট লোড হয়নি, তাই কার্ড তৈরি করা যাবে না।' : 'কার্ড এখনও লোড হচ্ছে, একটু অপেক্ষা করুন।', el: btnPick };
     var d = getData();
     if (!d.name) return { ok: false, text: 'শিক্ষার্থীর নাম লিখুন।', el: inName };
     if (!d.address) return { ok: false, text: 'ঠিকানা লিখুন।', el: inAddress };
@@ -577,7 +650,7 @@
         big.width = size; big.height = size;
         render(big, size, { exporting: true });
         big.toBlob(function (blob) {
-          btnGenerate.disabled = false; btnGenerate2.disabled = false;
+          updateReady();
           if (!blob) {
             setMsg('কার্ড তৈরি করা যায়নি। ফোনের মেমোরি কম থাকতে পারে — অন্য ট্যাব বন্ধ করে আবার চেষ্টা করুন।');
             return;
@@ -595,7 +668,7 @@
           setTimeout(function () { resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
         }, 'image/png');
       } catch (err) {
-        btnGenerate.disabled = false; btnGenerate2.disabled = false;
+        updateReady();
         if (err && err.name === 'SecurityError') {
           setMsg('ফাইলটি কম্পিউটার থেকে সরাসরি (file://) খোলা হয়েছে। GitHub Pages-এর লিংক দিয়ে খুলুন, তাহলে ডাউনলোড কাজ করবে।');
         } else {
@@ -622,8 +695,10 @@
 
   /* ---------- শুরু ---------- */
   addrCount.textContent = '0';
+  updateReady();
   render(preview, 1000);
   renderEditor();
+  loadTemplate();
   loadFonts();
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { fontsReady = true; calibCache = {}; schedule(); });
